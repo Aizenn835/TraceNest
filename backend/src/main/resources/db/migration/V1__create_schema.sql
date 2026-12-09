@@ -1,0 +1,42 @@
+CREATE TABLE collector(
+   id BIGSERIAL PRIMARY KEY ,
+   name varchar(100) NOT NULL UNIQUE ,
+   api_key_hash varchar(255) NOT NULL ,
+   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   last_seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE scan(
+    id BIGSERIAL PRIMARY KEY ,
+    collector_id BIGINT NOT NULL REFERENCES collector(id) ON DELETE CASCADE,
+    scan_uud UUID NOT NULL UNIQUE ,
+    subnet CIDR NOT NULL ,
+    method varchar(50) NOT NULL ,
+    started_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    finished_at TIMESTAMPTZ NOT NULL,
+    received_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    complete BOOLEAN NOT NULL DEFAULT FALSE
+)
+
+CREATE TABLE devices(
+    id BIGSERIAL PRIMARY KEY ,
+    mac MACADDR NOT NULL UNIQUE ,
+    current_ip INET NOT NULL ,
+    hostname varchar(255) NOT NULL ,
+    randomized_mac BOOLEAN NOT NULL DEFAULT FALSE ,
+    approved BOOLEAN NOT NULL DEFAULT FALSE ,
+    status varchar(50) NOT NULL ,
+    missed_scan_count INT NOT NULL ,
+    first_seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP ,
+    last_seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE observations(
+    id BIGSERIAL PRIMARY KEY ,
+    scan_id BIGINT NOT NULL REFERENCES scan(id) ON DELETE CASCADE ,
+    device_id BIGINT NOT NULL REFERENCES devices(id) ON DELETE CASCADE ,
+    ip INET NOT NULL ,
+    seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Events and Alerts here do not run this SQL until this is completed
