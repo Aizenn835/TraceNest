@@ -16,9 +16,9 @@ CREATE TABLE scan(
     finished_at TIMESTAMPTZ NOT NULL,
     received_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     complete BOOLEAN NOT NULL DEFAULT FALSE
-)
+);
 
-CREATE TABLE devices(
+CREATE TABLE device(
     id BIGSERIAL PRIMARY KEY ,
     mac MACADDR NOT NULL UNIQUE ,
     current_ip INET NOT NULL ,
@@ -31,12 +31,18 @@ CREATE TABLE devices(
     last_seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE observations(
+CREATE TABLE observation(
     id BIGSERIAL PRIMARY KEY ,
     scan_id BIGINT NOT NULL REFERENCES scan(id) ON DELETE CASCADE ,
-    device_id BIGINT NOT NULL REFERENCES devices(id) ON DELETE CASCADE ,
+    device_id BIGINT NOT NULL REFERENCES device(id) ON DELETE CASCADE ,
     ip INET NOT NULL ,
     seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Events and Alerts here do not run this SQL until this is completed
+CREATE TABLE event(
+    id BIGSERIAL PRIMARY KEY ,
+    device_id BIGINT NOT NULL REFERENCES device(id) ON DELETE CASCADE ,
+    scan_id BIGINT NOT NULL REFERENCES scan(id) ON DELETE CASCADE ,
+    type varchar(255) NOT NULL ,
+    occurred_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
